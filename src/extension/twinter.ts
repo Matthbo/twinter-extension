@@ -1,5 +1,5 @@
 import { TwinterOptions } from './options';
-import { getAncestorOfElement, getParentOfElementFromXPath, waitTillElementExists } from './utilities';
+import { getParentOfElementFromXPath, waitTillElementExists } from './utilities';
 
 export default class Twinter {
   constructor(private options: TwinterOptions) {
@@ -43,30 +43,37 @@ export default class Twinter {
 
   private updateSidebar(): void {
     console.debug('Updating sidebar');
+
+    if (!this.options.UI.sidebar) {
+      const sidebar = document.querySelector('aside');
+      if (sidebar) sidebar.remove();
+      return;
+    }
+
     if (!this.options.UI.premium) {
-      const premiumTextElement = document.querySelector('aside[aria-label="Subscribe to Premium"]');
-      if (premiumTextElement) getAncestorOfElement(premiumTextElement, 2)?.remove();
+      const container = getParentOfElementFromXPath('//h2[text()="Subscribe to Premium"]', 2);
+      container?.remove();
     }
 
     if (!this.options.UI.live) {
-      const container = getParentOfElementFromXPath('//span[text()="Live on X"]', 4);
+      const container = getParentOfElementFromXPath('//h2[text()="Live on X"]', 2);
       container?.remove();
     }
 
     if (!this.options.UI.news) {
-      const container = getParentOfElementFromXPath('//span[text()="Today’s News"]', 4);
+      const container = getParentOfElementFromXPath('//h2[text()="Today’s News"]', 2);
       container?.remove();
     }
 
     if (!this.options.UI.trending) {
-      const trendingTextElement = document.querySelector('[aria-label="Timeline: Trending now"]');
-      if (trendingTextElement) getAncestorOfElement(trendingTextElement, 2)?.remove();
+      const container = getParentOfElementFromXPath('//h2[text()="What’s happening"]', 2);
+      container?.remove();
     }
 
     // eslint-disable-next-line unicorn/prefer-early-return
     if (!this.options.UI.whoToFollow) {
-      const followTextElement = document.querySelector('aside[aria-label="Who to follow"]');
-      if (followTextElement) getAncestorOfElement(followTextElement, 2)?.remove();
+      const container = getParentOfElementFromXPath('//h2[text()="Who to follow"]', 2);
+      container?.remove();
     }
   }
 
@@ -107,12 +114,12 @@ export default class Twinter {
     if (this.options.UI.grok) return;
 
     // eslint-disable-next-line unicorn/prefer-iterator-to-array
-    const tweets = [...document.querySelectorAll('article[role="article"]').values()].filter(
+    const tweets = [...document.querySelectorAll('article').values()].filter(
       (tweet) => !tweet.classList.contains('cleaned'),
     );
     console.debug('Cleaning up Grok buttons for', tweets.length, 'tweets');
     for (const tweet of tweets) {
-      const grokButton = tweet.querySelector('button[aria-label="Grok actions"]')?.parentElement;
+      const grokButton = tweet.querySelector('button[aria-label="Explain this post"]')?.parentElement;
       if (!grokButton) continue;
 
       grokButton.remove();

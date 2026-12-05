@@ -10,6 +10,7 @@ export type TwinterOptions = {
     news: boolean;
     trending: boolean; // What’s happening
     whoToFollow: boolean;
+    sidebar: boolean;
   };
   filters: {
     checkmarkUsers: boolean;
@@ -29,6 +30,7 @@ const options: TwinterOptions = {
     news: true,
     trending: true,
     whoToFollow: true,
+    sidebar: false,
   },
   filters: {
     checkmarkUsers: false,
